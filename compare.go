@@ -65,7 +65,21 @@ type compareFile struct {
 	ID        string
 	Segments  []DiffSegment
 	Collapsed bool
-	Comments  int // unresolved threads shown in this section
+	Comments  int  // unresolved threads shown in this section
+	Rendered  bool // a Markdown file on disk, so the Rendered/Diff toggle can link to the viewer
+}
+
+// renderable reports whether path is a Markdown file in the project that the viewer can show.
+func renderable(projectDir, path string) bool {
+	if !strings.HasSuffix(strings.ToLower(path), ".md") {
+		return false
+	}
+	absPath := filepath.Join(projectDir, path)
+	if !isWithinDir(projectDir, absPath) {
+		return false
+	}
+	info, err := os.Stat(absPath)
+	return err == nil && !info.IsDir()
 }
 
 func handleCompare(w http.ResponseWriter, r *http.Request) {
@@ -120,13 +134,7 @@ func handleCompare(w http.ResponseWriter, r *http.Request) {
 			return f.Path != onlyFile && f.OldPath != onlyFile
 		})
 		data["OnlyFile"] = onlyFile
-		if strings.HasSuffix(strings.ToLower(onlyFile), ".md") {
-			if absPath := filepath.Join(projectDir, onlyFile); isWithinDir(projectDir, absPath) {
-				if info, err := os.Stat(absPath); err == nil && !info.IsDir() {
-					data["RenderedLink"] = true
-				}
-			}
-		}
+		data["RenderedLink"] = renderable(projectDir, onlyFile)
 	}
 	rows := map[string][]DiffRow{}
 	for i, f := range changed {
@@ -179,6 +187,7 @@ func handleCompare(w http.ResponseWriter, r *http.Request) {
 			ID:          fmt.Sprintf("file-%d", i),
 			Segments:    foldRows(rows[f.Path], keep[f.Path], diffContextLines),
 			Comments:    threadCounts[f.Path],
+			Rendered:    f.Status != "deleted" && renderable(projectDir, f.Path),
 			// Never hide a file's comments behind a collapsed section
 			Collapsed: f.Additions+f.Deletions > largeDiffLines && threadCounts[f.Path] == 0,
 		}

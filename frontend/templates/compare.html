@@ -175,7 +175,12 @@
                         <button type="button" class="diff-file-toggle" title="Collapse or expand this file">▾</button>
                         <span class="diff-file-path">{{if .OldPath}}{{.OldPath}} → {{end}}{{.Path}}</span>
                         <span class="diff-status diff-status-{{.Status}}">{{.Status}}</span>
-                        {{if .Comments}}
+                        {{if and .Rendered (not $.OnlyFile)}}
+                        <span class="view-toggle" role="group" aria-label="View">
+                            <a href="/projects{{$.ProjectDir | pathescape}}/{{.Path | pathescape}}">Rendered</a>
+                            <span class="active" aria-current="page">Diff</span>
+                        </span>
+                        {{end}} {{if .Comments}}
                         <span class="diff-comment-count" title="Unresolved comment threads">{{.Comments}}</span>
                         {{end}} {{if not .Binary}}
                         <span class="diff-additions">+{{.Additions}}</span>

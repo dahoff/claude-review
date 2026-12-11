@@ -1239,6 +1239,10 @@ body.js .compare-picker-submit {
     font-size: 13px;
 }
 
+.diff-file-header .view-toggle {
+    margin-left: 4px;
+}
+
 .diff-file.collapsed .diff-file-header {
     border-bottom: none;
 }

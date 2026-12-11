@@ -410,6 +410,17 @@ func TestE2E_Viewer_DiffToggle(t *testing.T) {
 	assert.Contains(t, body, `href="/projects`+env.ProjectDir+`/test.md">Rendered</a>`)
 	assert.Contains(t, body, `&file=test.md"`, "mode links keep the file")
 
+	// The one-file page has a single toggle, in its breadcrumbs
+	assert.Equal(t, 1, strings.Count(body, `class="view-toggle"`))
+
+	// The full page has a toggle on each Markdown file's diff, and none on other files
+	writeProjectFile(t, env, "notes.txt", "plain\n")
+	_, body = getCompare(t, env, "mode=uncommitted")
+	assert.Equal(t, 2, strings.Count(body, `class="view-toggle"`))
+	assert.Contains(t, body, `href="/projects`+env.ProjectDir+`/test.md">Rendered</a>`)
+	assert.Contains(t, body, `href="/projects`+env.ProjectDir+`/simple.md">Rendered</a>`)
+	assert.NotContains(t, body, `/notes.txt">Rendered</a>`)
+
 	// A file without changes says so
 	writeProjectFile(t, env, "test.md", "# Changed\n")
 	commitAll(t, env, "commit everything")
