@@ -358,3 +358,69 @@ func TestE2E_Compare_DiffsFollowTreeOrder(t *testing.T) {
 		strings.Index(body, `<section class="diff-file" id="file-1" data-path="src/a.go">`),
 		strings.Index(body, `<section class="diff-file" id="file-0" data-path="Z.md">`))
 }
+
+// getOK fetches a page that must load.
+func getOK(t *testing.T, u string) string {
+	t.Helper()
+	status, body := getPage(t, u)
+	require.Equal(t, http.StatusOK, status)
+	return body
+}
+
+func TestE2E_DirectoryListing_GitMarkers(t *testing.T) {
+	env := setupE2E(t)
+	setupGitProject(t, env)
+	writeProjectFile(t, env, "test.md", "# Changed\n")
+	writeProjectFile(t, env, "fresh.md", "# Fresh\n")
+	writeProjectFile(t, env, "plans/idea.md", "# Idea\n")
+
+	body := getOK(t, env.BaseURL+"/projects"+env.ProjectDir+"/")
+	entry := func(name string) string {
+		start := strings.Index(body, ">\n                    "+name)
+		require.GreaterOrEqual(t, start, 0, "entry %s not listed", name)
+		rest := body[start:]
+		return rest[:strings.Index(rest, "</li>")]
+	}
+	assert.Contains(t, entry("test.md"), "git-marker-modified")
+	assert.Contains(t, entry("fresh.md"), "git-marker-new")
+	assert.Contains(t, entry("plans/"), "git-marker-changes")
+	assert.NotContains(t, entry("simple.md"), "git-marker")
+
+	plans := getOK(t, env.BaseURL+"/projects"+env.ProjectDir+"/plans/")
+	assert.Contains(t, plans, "git-marker-new")
+}
+
+func TestE2E_Viewer_DiffToggle(t *testing.T) {
+	env := setupE2E(t)
+	setupGitProject(t, env)
+	writeProjectFile(t, env, "test.md", "# Changed\n")
+	writeProjectFile(t, env, "simple.md", "# Simple, changed\n")
+
+	viewer := getOK(t, env.BaseURL+"/projects"+env.ProjectDir+"/test.md")
+	assert.Contains(t, viewer, "git-marker-modified")
+	assert.Contains(t, viewer, `?file=test.md" title="This file's changes">Diff</a>`)
+
+	// The one-file compare page shows only that file, and links back to the rendered view
+	status, body := getCompare(t, env, "file=test.md")
+	require.Equal(t, http.StatusOK, status)
+	assert.Contains(t, body, `data-path="test.md"`)
+	assert.NotContains(t, body, `data-path="simple.md"`)
+	assert.Contains(t, body, `href="/projects`+env.ProjectDir+`/test.md">Rendered</a>`)
+	assert.Contains(t, body, `&file=test.md"`, "mode links keep the file")
+
+	// A file without changes says so
+	writeProjectFile(t, env, "test.md", "# Changed\n")
+	commitAll(t, env, "commit everything")
+	_, body = getCompare(t, env, "mode=uncommitted&file=test.md")
+	assert.Contains(t, body, "No changes to <code>test.md</code>")
+}
+
+func TestE2E_Viewer_NoToggleOutsideGit(t *testing.T) {
+	env := setupE2E(t)
+	_, err := env.runCLI(t, "register", "--project", env.ProjectDir)
+	require.NoError(t, err)
+
+	viewer := getOK(t, env.BaseURL+"/projects"+env.ProjectDir+"/test.md")
+	assert.NotContains(t, viewer, "view-toggle")
+	assert.NotContains(t, viewer, "git-marker")
+}

@@ -13,7 +13,21 @@
             <span class="breadcrumb-separator">›</span>
             <a href="/projects{{.ProjectDir | pathescape}}">{{.ProjectDir | base}}</a>
             <span class="breadcrumb-separator">›</span>
+            {{with .OnlyFile}}
+            <a href="/compare{{$.ProjectDir | pathescape}}">Changes</a>
+            <span class="breadcrumb-separator">›</span>
+            <span>{{.}}</span>
+            <span class="view-toggle" role="group" aria-label="View">
+                {{if $.RenderedLink}}
+                <a href="/projects{{$.ProjectDir | pathescape}}/{{. | pathescape}}">Rendered</a>
+                {{else}}
+                <span class="view-toggle-disabled" title="Only existing Markdown files can be rendered">Rendered</span>
+                {{end}}
+                <span class="active" aria-current="page">Diff</span>
+            </span>
+            {{else}}
             <span>Changes</span>
+            {{end}}
             <a class="threads-link" href="/threads{{.ProjectDir | pathescape}}"
                 >Threads{{with .OpenThreads}} <span class="link-count">{{.}}</span>{{end}}</a
             >
@@ -27,27 +41,27 @@
                 <a
                     class="compare-mode{{if eq $c.Mode `uncommitted`}} active{{end}}"
                     data-mode="uncommitted"
-                    href="?mode=uncommitted"
+                    href="?mode=uncommitted{{with $.OnlyFile}}&file={{. | urlquery}}{{end}}"
                     >Uncommitted</a
                 >
                 <a
                     class="compare-mode{{if eq $c.Mode `base`}} active{{end}}"
                     data-mode="base"
-                    href="?mode=base{{with .DefaultBase}}&base={{. | urlquery}}{{end}}"
+                    href="?mode=base{{with .DefaultBase}}&base={{. | urlquery}}{{end}}{{with $.OnlyFile}}&file={{. | urlquery}}{{end}}"
                     >Since base</a
                 >
                 {{with .SinceDefault}}
                 <a
                     class="compare-mode{{if eq $c.Mode `since`}} active{{end}}"
                     data-mode="since"
-                    href="?mode=since&commit={{.}}"
+                    href="?mode=since&commit={{.}}{{with $.OnlyFile}}&file={{. | urlquery}}{{end}}"
                     >Since commit</a
                 >
                 {{end}} {{if .Commits}}
                 <a
                     class="compare-mode{{if eq $c.Mode `commit`}} active{{end}}"
                     data-mode="commit"
-                    href="?mode=commit&commit={{(index .Commits 0).SHA}}"
+                    href="?mode=commit&commit={{(index .Commits 0).SHA}}{{with $.OnlyFile}}&file={{. | urlquery}}{{end}}"
                     >Single commit</a
                 >
                 {{end}}
@@ -56,6 +70,7 @@
             {{if eq $c.Mode "base"}}
             <form class="compare-picker" method="get">
                 <input type="hidden" name="mode" value="base" />
+                {{with $.OnlyFile}}<input type="hidden" name="file" value="{{.}}" />{{end}}
                 <label>
                     {{with .CurrentBranch}}<code>{{.}}</code>{{else}}HEAD{{end}} compared with
                     <select name="base">
@@ -69,6 +84,7 @@
             {{else if eq $c.Mode "since"}}
             <form class="compare-picker" method="get">
                 <input type="hidden" name="mode" value="since" />
+                {{with $.OnlyFile}}<input type="hidden" name="file" value="{{.}}" />{{end}}
                 <label>
                     Current files compared with
                     <select name="commit">
@@ -84,6 +100,7 @@
             {{else if eq $c.Mode "commit"}}
             <form class="compare-picker" method="get">
                 <input type="hidden" name="mode" value="commit" />
+                {{with $.OnlyFile}}<input type="hidden" name="file" value="{{.}}" />{{end}}
                 <label>
                     Commit
                     <select name="commit">
@@ -197,7 +214,12 @@
                     </table>
                     {{end}}
                 </section>
-                {{end}} {{else}}
+                {{end}} {{else if .OnlyFile}}
+                <p class="no-content">
+                    No changes to <code>{{.OnlyFile}}</code> in this comparison.
+                    <a href="/compare{{.ProjectDir | pathescape}}">Show all changes</a>
+                </p>
+                {{else}}
                 <p class="no-content">No changes.</p>
                 {{end}}
 

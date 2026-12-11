@@ -34,7 +34,8 @@ claude-review is a lightweight companion for working on planning documents with 
 - **install.go**: Slash command installation and full uninstallation (server, slash commands, binary, optionally data)
 - **embed.go**: Embedded frontend assets
 - **git.go**: Git helpers (branches, commits, default base) and `resolveComparison`, which turns the compare page's
-  mode/base/commit query into revisions
+  mode/base/commit query into revisions; `workingTreeStatus` (new/modified files, for the directory listing's and
+  viewer's markers)
 - **diff.go**: Changed-file listing, unified-diff parsing into split rows, and folding of unchanged context
 - **compare.go**: `/compare/<project>` handler; places comment threads on diff lines, under a file, or in "other files"; builds the
   GitHub-style file tree (folders first, single-child folders merged) that also orders the diff sections
@@ -143,6 +144,8 @@ picks `base` when the current branch is ahead of the default base. Git runs in t
 with full context and folded server-side (3 context lines; lines with comments stay visible). All git calls go through
 `gitOutput`; revisions are resolved to SHAs before use and branches must be local branches. The page subscribes to
 SSE with `scope=project` and one `watch` parameter per changed file; file watches are reference counted.
+`?file=<path>` narrows the page to one file and its threads; the viewer's Rendered/Diff toggle links there, and the
+one-file page links back to the rendered Markdown.
 
 ### CLI Commands
 - `claude-review server`: Start web server on port 4779 in foreground

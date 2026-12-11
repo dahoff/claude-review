@@ -76,4 +76,4 @@ docker-%: docker-image
 	docker run --rm -u $$(id -u):$$(id -g) -v "$$PWD":/src -w /src \
 		-e HOME=/src/.cache/home -e GOCACHE=/src/.cache/go-build -e GOMODCACHE=/src/.cache/go-mod -e GOFLAGS=-modcacherw \
 		-e GOLANGCI_LINT_CACHE=/src/.cache/golangci-lint \
-		${DOCKER_IMAGE} make $*
+		${DOCKER_IMAGE} make $* $(if $(TEST),TEST="$(TEST)")

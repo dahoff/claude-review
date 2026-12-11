@@ -211,3 +211,32 @@ func mustRecentCommits(t *testing.T, dir string) []CommitInfo {
 	require.NoError(t, err)
 	return commits
 }
+
+func TestWorkingTreeStatus(t *testing.T) {
+	dir := newTestRepo(t)
+	commitFile(t, dir, "clean.md", "a\n", "first")
+	commitFile(t, dir, "docs/changed.md", "a\n", "second")
+	commitFile(t, dir, "docs/old.md", "a\n", "third")
+	writeFile(t, dir, "docs/changed.md", "b\n")
+	writeFile(t, dir, "notes/new.md", "new\n")
+	writeFile(t, dir, "staged.md", "s\n")
+	git(t, dir, "add", "staged.md")
+	git(t, dir, "mv", "docs/old.md", "docs/moved.md")
+
+	status := workingTreeStatus(dir)
+	assert.Equal(t, map[string]string{
+		"docs/changed.md": FileModified,
+		"notes/new.md":    FileNew,
+		"staged.md":       FileNew,
+		"docs/moved.md":   FileNew,
+	}, status)
+
+	// A project below the git root sees its own files, relative to itself
+	assert.Equal(t, map[string]string{
+		"changed.md": FileModified,
+		"moved.md":   FileNew,
+	}, workingTreeStatus(filepath.Join(dir, "docs")))
+
+	// Outside git there is nothing to report
+	assert.Empty(t, workingTreeStatus(t.TempDir()))
+}

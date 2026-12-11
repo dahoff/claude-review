@@ -38,6 +38,7 @@
     --highlight-bg: rgba(187, 128, 9, 0.3);
     --highlight-hover: rgba(187, 128, 9, 0.5);
     --highlight-border: #d29922;
+    --modified-fg: #d29922;
     --notice-bg: rgba(187, 128, 9, 0.15);
     --diff-del-bg: rgba(248, 81, 73, 0.1);
     --diff-del-num: rgba(248, 81, 73, 0.25);
@@ -88,6 +89,7 @@
     --highlight-bg: #fff8c5;
     --highlight-hover: #ffeb99;
     --highlight-border: #f9c513;
+    --modified-fg: #9a6700;
     --notice-bg: #fffbdd;
     --diff-del-bg: #ffeef0;
     --diff-del-num: #ffdce0;
@@ -544,6 +546,32 @@ ul.contains-task-list li {
     font-size: 11px;
     font-weight: 600;
     vertical-align: middle;
+}
+
+/* Uncommitted markers (directory page, viewer toggle) */
+.git-marker {
+    margin-left: 8px;
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.git-marker-new {
+    border-color: var(--success-border);
+    color: var(--success-fg);
+}
+
+.git-marker-modified {
+    border-color: var(--modified-fg);
+    color: var(--modified-fg);
+}
+
+.git-marker-changes {
+    border: none;
+    padding: 0;
+    color: var(--modified-fg);
 }
 
 .no-content {
@@ -1058,6 +1086,40 @@ ul.contains-task-list li {
     border: 1px solid var(--border);
     border-radius: 12px;
     font-size: 12px;
+}
+
+/* Rendered/Diff toggle (breadcrumbs of the viewer and a one-file compare page) */
+.view-toggle {
+    display: inline-flex;
+    margin-left: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.view-toggle > * {
+    padding: 1px 10px;
+}
+
+.view-toggle > * + * {
+    border-left: 1px solid var(--border);
+}
+
+.view-toggle .active {
+    background: var(--accent);
+    color: white;
+}
+
+.view-toggle a:hover {
+    background: var(--bg-hover);
+    text-decoration: none;
+}
+
+.view-toggle-disabled {
+    color: var(--fg-faint);
+    cursor: not-allowed;
 }
 
 /* Compare page */

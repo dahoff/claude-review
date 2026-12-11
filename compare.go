@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -110,6 +113,21 @@ func handleCompare(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	// ?file= narrows the page to one file, for the viewer's Rendered/Diff toggle
+	onlyFile := query.Get("file")
+	if onlyFile != "" {
+		changed = slices.DeleteFunc(changed, func(f ChangedFile) bool {
+			return f.Path != onlyFile && f.OldPath != onlyFile
+		})
+		data["OnlyFile"] = onlyFile
+		if strings.HasSuffix(strings.ToLower(onlyFile), ".md") {
+			if absPath := filepath.Join(projectDir, onlyFile); isWithinDir(projectDir, absPath) {
+				if info, err := os.Stat(absPath); err == nil && !info.IsDir() {
+					data["RenderedLink"] = true
+				}
+			}
+		}
+	}
 	rows := map[string][]DiffRow{}
 	for i, f := range changed {
 		// One unreadable file shouldn't hide the rest of the changes
@@ -126,6 +144,10 @@ func handleCompare(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
+	}
+	if onlyFile != "" {
+		// Only this file's threads; the full page lists the others
+		comments = slices.DeleteFunc(comments, func(c Comment) bool { return c.FilePath != onlyFile })
 	}
 	if err := renderCommentsAsHTML(comments); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

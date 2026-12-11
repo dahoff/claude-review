@@ -207,14 +207,21 @@ func renderViewer(w http.ResponseWriter, r *http.Request, projectDir, filePath s
 		return
 	}
 
+	gitRepo := isGitRepo(projectDir)
+	gitStatus := ""
+	if gitRepo {
+		gitStatus = workingTreeStatus(projectDir)[filePath]
+	}
+
 	data := map[string]interface{}{
 		"ProjectDir":   projectDir,
 		"FilePath":     filePath,
+		"GitStatus":    gitStatus,
 		"HTMLContent":  template.HTML(html),
 		"Comments":     comments,
 		"OtherThreads": otherThreads,
 		"Nonce":        nonce,
-		"IsGitRepo":    isGitRepo(projectDir),
+		"IsGitRepo":    gitRepo,
 		"OpenThreads":  openThreadCount(projectDir),
 	}
 
@@ -295,12 +302,24 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 		return total
 	}
 
+	// Uncommitted files get a marker; folders get one when a Markdown file under them has changes
+	gitStatus := workingTreeStatus(projectDir)
+	changesUnder := func(dirPath string) bool {
+		for file := range gitStatus {
+			if strings.HasPrefix(file, dirPath+"/") && strings.HasSuffix(strings.ToLower(file), ".md") {
+				return true
+			}
+		}
+		return false
+	}
+
 	// Filter for directories and markdown files
 	type Entry struct {
 		Name     string
 		IsDir    bool
 		Path     string
 		Comments int
+		Git      string // FileNew or FileModified for files; "changes" for folders with changed files
 	}
 
 	var filteredEntries []Entry
@@ -314,12 +333,16 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 			dirFullPath := filepath.Join(absPath, entry.Name())
 			if hasMarkdownFiles(dirFullPath) {
 				entryPath := filepath.Join(childPath, entry.Name())
-				filteredEntries = append(filteredEntries, Entry{
+				e := Entry{
 					Name:     entry.Name(),
 					IsDir:    true,
 					Path:     entryPath,
 					Comments: countUnder(entryPath),
-				})
+				}
+				if changesUnder(entryPath) {
+					e.Git = "changes"
+				}
+				filteredEntries = append(filteredEntries, e)
 			}
 		} else if strings.HasSuffix(strings.ToLower(entry.Name()), ".md") {
 			// Include only markdown files
@@ -329,6 +352,7 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 				IsDir:    false,
 				Path:     entryPath,
 				Comments: threadCounts[entryPath],
+				Git:      gitStatus[entryPath],
 			})
 		}
 	}

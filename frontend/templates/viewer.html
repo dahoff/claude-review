@@ -14,7 +14,17 @@
             <a href="/projects{{.ProjectDir | pathescape}}">{{.ProjectDir | base}}</a>
             <span class="breadcrumb-separator">›</span>
             <span>{{.FilePath}}</span>
-            {{if .IsGitRepo}}
+            {{if eq .GitStatus "new"}}
+            <span class="git-marker git-marker-new" title="Not committed yet">new</span>
+            {{else if eq .GitStatus "modified"}}
+            <span class="git-marker git-marker-modified" title="Has uncommitted changes">modified</span>
+            {{end}} {{if .IsGitRepo}}
+            <span class="view-toggle" role="group" aria-label="View">
+                <span class="active" aria-current="page">Rendered</span>
+                <a href="/compare{{.ProjectDir | pathescape}}?file={{.FilePath | urlquery}}" title="This file's changes"
+                    >Diff</a
+                >
+            </span>
             <a class="changes-link" href="/compare{{.ProjectDir | pathescape}}">Changes</a>
             {{end}}
             <a class="threads-link" href="/threads{{.ProjectDir | pathescape}}"

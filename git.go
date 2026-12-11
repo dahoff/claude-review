@@ -219,3 +219,48 @@ func mergeBaseWith(dir, branch string) (string, error) {
 	}
 	return strings.TrimSpace(out), nil
 }
+
+// Uncommitted states of a file in the working tree, for the directory listing's markers
+const (
+	FileNew      = "new"      // untracked, or added or renamed but never committed under this path
+	FileModified = "modified" // committed, with uncommitted changes
+)
+
+// workingTreeStatus maps the uncommitted files under dir, by path relative to dir, to
+// FileNew or FileModified. It is empty outside git or when git fails.
+func workingTreeStatus(dir string) map[string]string {
+	status := map[string]string{}
+	prefix, err := gitOutput(dir, "rev-parse", "--show-prefix")
+	if err != nil {
+		return status
+	}
+	prefix = strings.TrimSpace(prefix)
+	out, err := gitOutput(dir, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ".")
+	if err != nil {
+		return status
+	}
+	fields := strings.Split(out, "\x00")
+	for i := 0; i < len(fields); i++ {
+		entry := fields[i]
+		if len(entry) < 4 {
+			continue
+		}
+		code, path := entry[:2], entry[3:]
+		if code[0] == 'R' || code[0] == 'C' {
+			i++ // the old path follows as its own field
+		}
+		path, ok := strings.CutPrefix(path, prefix)
+		if !ok {
+			continue
+		}
+		switch {
+		case code == "??" || code[0] == 'A' || code[0] == 'R' || code[0] == 'C':
+			status[path] = FileNew
+		case code[0] == 'D' || code[1] == 'D':
+			// Deleted files aren't on disk, so nothing lists them
+		default:
+			status[path] = FileModified
+		}
+	}
+	return status
+}
