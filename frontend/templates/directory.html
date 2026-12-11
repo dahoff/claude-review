@@ -25,7 +25,12 @@
 
         <h1>{{if .ChildPath}}{{.ChildPath}}{{else}}{{.ProjectDir | base}}{{end}}</h1>
 
-        {{if .Entries}}
+        {{if .GitLegend}}
+        <p class="git-legend">
+            <span class="git-marker git-marker-new">new</span> never committed
+            <span class="git-marker git-marker-edited">edited</span> committed, with uncommitted changes
+        </p>
+        {{end}} {{if .Entries}}
         <ul class="entry-list">
             {{range .Entries}}
             <li class="entry-item">
@@ -33,11 +38,17 @@
                     {{.Name}}{{if .IsDir}}/{{end}}
                 </a>
                 {{if eq .Git "new"}}
-                <span class="git-marker git-marker-new" title="Not committed yet">new</span>
-                {{else if eq .Git "modified"}}
-                <span class="git-marker git-marker-modified" title="Has uncommitted changes">modified</span>
-                {{else if eq .Git "changes"}}
-                <span class="git-marker git-marker-changes" title="Contains uncommitted changes">●</span>
+                <span class="git-marker git-marker-new" title="Never committed">new</span>
+                {{else if eq .Git "edited"}}
+                <span class="git-marker git-marker-edited" title="Committed, with uncommitted changes">edited</span>
+                {{end}} {{with .NewFiles}}
+                <span class="git-marker git-marker-new" title="Markdown files inside that were never committed"
+                    >{{.}} new</span
+                >
+                {{end}} {{with .EditedFiles}}
+                <span class="git-marker git-marker-edited" title="Markdown files inside with uncommitted changes"
+                    >{{.}} edited</span
+                >
                 {{end}} {{if .Comments}}
                 <span class="entry-comment-count" title="Unresolved comment threads">{{.Comments}}</span>
                 {{end}}

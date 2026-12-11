@@ -15,9 +15,9 @@
             <span class="breadcrumb-separator">›</span>
             <span>{{.FilePath}}</span>
             {{if eq .GitStatus "new"}}
-            <span class="git-marker git-marker-new" title="Not committed yet">new</span>
-            {{else if eq .GitStatus "modified"}}
-            <span class="git-marker git-marker-modified" title="Has uncommitted changes">modified</span>
+            <span class="git-marker git-marker-new" title="Never committed">new</span>
+            {{else if eq .GitStatus "edited"}}
+            <span class="git-marker git-marker-edited" title="Committed, with uncommitted changes">edited</span>
             {{end}} {{if .IsGitRepo}}
             <span class="view-toggle" role="group" aria-label="View">
                 <span class="active" aria-current="page">Rendered</span>

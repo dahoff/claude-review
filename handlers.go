@@ -302,16 +302,22 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 		return total
 	}
 
-	// Uncommitted files get a marker; folders get one when a Markdown file under them has changes
+	// Uncommitted files are labelled new or edited; folders count their uncommitted Markdown files
 	gitStatus := workingTreeStatus(projectDir)
-	changesUnder := func(dirPath string) bool {
-		for file := range gitStatus {
-			if strings.HasPrefix(file, dirPath+"/") && strings.HasSuffix(strings.ToLower(file), ".md") {
-				return true
+	gitCountsUnder := func(dirPath string) (newFiles, edited int) {
+		for file, status := range gitStatus {
+			if !strings.HasPrefix(file, dirPath+"/") || !strings.HasSuffix(strings.ToLower(file), ".md") {
+				continue
+			}
+			if status == FileNew {
+				newFiles++
+			} else {
+				edited++
 			}
 		}
-		return false
+		return newFiles, edited
 	}
+	hasGitMarkers := false
 
 	// Filter for directories and markdown files
 	type Entry struct {
@@ -319,7 +325,9 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 		IsDir    bool
 		Path     string
 		Comments int
-		Git      string // FileNew or FileModified for files; "changes" for folders with changed files
+		Git      string // files: FileNew, FileEdited or ""
+		// Folders: uncommitted Markdown files below them
+		NewFiles, EditedFiles int
 	}
 
 	var filteredEntries []Entry
@@ -339,8 +347,9 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 					Path:     entryPath,
 					Comments: countUnder(entryPath),
 				}
-				if changesUnder(entryPath) {
-					e.Git = "changes"
+				e.NewFiles, e.EditedFiles = gitCountsUnder(entryPath)
+				if e.NewFiles+e.EditedFiles > 0 {
+					hasGitMarkers = true
 				}
 				filteredEntries = append(filteredEntries, e)
 			}
@@ -354,6 +363,9 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 				Comments: threadCounts[entryPath],
 				Git:      gitStatus[entryPath],
 			})
+			if gitStatus[entryPath] != "" {
+				hasGitMarkers = true
+			}
 		}
 	}
 
@@ -366,6 +378,7 @@ func renderDirectoryListing(w http.ResponseWriter, r *http.Request, projectDir, 
 		"ProjectDir":  projectDir,
 		"ChildPath":   childPath,
 		"Entries":     filteredEntries,
+		"GitLegend":   hasGitMarkers,
 		"IsGitRepo":   isGitRepo(projectDir),
 		"OpenThreads": openThreads,
 	}

@@ -381,10 +381,12 @@ func TestE2E_DirectoryListing_GitMarkers(t *testing.T) {
 		rest := body[start:]
 		return rest[:strings.Index(rest, "</li>")]
 	}
-	assert.Contains(t, entry("test.md"), "git-marker-modified")
-	assert.Contains(t, entry("fresh.md"), "git-marker-new")
-	assert.Contains(t, entry("plans/"), "git-marker-changes")
+	assert.Contains(t, entry("test.md"), ">edited</span>")
+	assert.Contains(t, entry("fresh.md"), ">new</span>")
+	assert.Contains(t, entry("plans/"), ">1 new</span")
+	assert.NotContains(t, entry("plans/"), "edited")
 	assert.NotContains(t, entry("simple.md"), "git-marker")
+	assert.Contains(t, body, `class="git-legend"`)
 
 	plans := getOK(t, env.BaseURL+"/projects"+env.ProjectDir+"/plans/")
 	assert.Contains(t, plans, "git-marker-new")
@@ -397,8 +399,8 @@ func TestE2E_Viewer_DiffToggle(t *testing.T) {
 	writeProjectFile(t, env, "simple.md", "# Simple, changed\n")
 
 	viewer := getOK(t, env.BaseURL+"/projects"+env.ProjectDir+"/test.md")
-	assert.Contains(t, viewer, "git-marker-modified")
-	assert.Contains(t, viewer, `?file=test.md" title="This file's changes">Diff</a>`)
+	assert.Contains(t, viewer, "git-marker-edited")
+	assert.Contains(t, viewer, `project?file=test.md" title="This file's changes"`)
 
 	// The one-file compare page shows only that file, and links back to the rendered view
 	status, body := getCompare(t, env, "file=test.md")

@@ -225,16 +225,16 @@ func TestWorkingTreeStatus(t *testing.T) {
 
 	status := workingTreeStatus(dir)
 	assert.Equal(t, map[string]string{
-		"docs/changed.md": FileModified,
+		"docs/changed.md": FileEdited,
 		"notes/new.md":    FileNew,
 		"staged.md":       FileNew,
-		"docs/moved.md":   FileNew,
+		"docs/moved.md":   FileEdited, // committed before, under its old name
 	}, status)
 
 	// A project below the git root sees its own files, relative to itself
 	assert.Equal(t, map[string]string{
-		"changed.md": FileModified,
-		"moved.md":   FileNew,
+		"changed.md": FileEdited,
+		"moved.md":   FileEdited,
 	}, workingTreeStatus(filepath.Join(dir, "docs")))
 
 	// Outside git there is nothing to report

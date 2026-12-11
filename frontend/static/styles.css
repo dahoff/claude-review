@@ -563,15 +563,23 @@ ul.contains-task-list li {
     color: var(--success-fg);
 }
 
-.git-marker-modified {
+.git-marker-edited {
     border-color: var(--modified-fg);
     color: var(--modified-fg);
 }
 
-.git-marker-changes {
-    border: none;
-    padding: 0;
-    color: var(--modified-fg);
+.git-legend {
+    color: var(--fg-muted);
+    font-size: 12px;
+    margin: -8px 0 12px;
+}
+
+.git-legend .git-marker {
+    margin-left: 12px;
+}
+
+.git-legend .git-marker:first-child {
+    margin-left: 0;
 }
 
 .no-content {
