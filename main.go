@@ -159,6 +159,7 @@ func runServer() {
 	// Embedded files carry no modification time, so make browsers revalidate them: after an
 	// upgrade they would otherwise keep using the previous version's scripts and styles
 	staticHandler := http.StripPrefix("/static/", http.FileServer(http.FS(staticSubFS)))
+	r.Get("/static/highlight.css", handleHighlightCSS)
 	r.Handle("/static/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
 		staticHandler.ServeHTTP(w, r)

@@ -489,6 +489,19 @@ func TestE2E_WebInterface_HomePage(t *testing.T) {
 	assert.Contains(t, bodyStr, "Claude Review")
 }
 
+func TestE2E_HighlightCSS(t *testing.T) {
+	env := setupE2E(t)
+
+	resp, err := http.Get(env.BaseURL + "/static/highlight.css")
+	require.NoError(t, err)
+	defer func() { _ = resp.Body.Close() }()
+
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Contains(t, resp.Header.Get("Content-Type"), "text/css")
+	body, _ := io.ReadAll(resp.Body)
+	assert.Contains(t, string(body), `[data-theme="light"] .chroma .k {`)
+}
+
 func TestE2E_WebInterface_FileViewer(t *testing.T) {
 	env := setupE2E(t)
 	_, err := env.runCLI(t, "register", "--project", env.ProjectDir)

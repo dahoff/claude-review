@@ -26,6 +26,8 @@ claude-review is a lightweight companion for working on planning documents with 
 - **handlers.go**: HTTP route handlers for web UI and REST API
 - **db.go**: SQLite database layer for projects and comments
 - **markdown.go**: Custom goldmark renderer that adds `data-line-start` and `data-line-end` attributes to HTML elements
+- **highlight.go**: Code highlighting with Chroma CSS classes (not inline colors) and `/static/highlight.css`, generated
+  from the `github-dark` and `github` styles and scoped per theme so code blocks follow the dark/light toggle
 - **sse.go**: Server-Sent Events hub for real-time browser updates
 - **daemon.go**: Daemon process management (start, stop, status, PID tracking)
 - **watcher.go**: File system watcher using fsnotify for automatic reload on file changes

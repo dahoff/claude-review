@@ -101,19 +101,19 @@ func TestSyntaxHighlighting(t *testing.T) {
 		{
 			name:     "go code block",
 			markdown: "```go\nfunc main() {\n    fmt.Println(\"hello\")\n}\n```",
-			want:     "style=",
+			want:     "class=\"chroma\"",
 			notWant:  "",
 		},
 		{
 			name:     "javascript code block",
 			markdown: "```javascript\nconst foo = 'bar';\nconsole.log(foo);\n```",
-			want:     "style=",
+			want:     "class=\"chroma\"",
 			notWant:  "",
 		},
 		{
 			name:     "python code block",
 			markdown: "```python\ndef greet():\n    print('hello')\n```",
-			want:     "style=",
+			want:     "class=\"chroma\"",
 			notWant:  "",
 		},
 		{
@@ -123,10 +123,10 @@ func TestSyntaxHighlighting(t *testing.T) {
 			notWant:  "",
 		},
 		{
-			name:     "inline styles not classes",
+			name:     "classes not inline styles, so highlighting follows the theme",
 			markdown: "```go\nfunc test() {}\n```",
-			want:     "style=",
-			notWant:  "class=\"chroma\"",
+			want:     "class=\"chroma\"",
+			notWant:  "style=",
 		},
 	}
 
@@ -198,9 +198,9 @@ func TestCodeBlockLineNumbers(t *testing.T) {
 			notWant:  "<pre><pre",
 		},
 		{
-			name:     "highlighted code block has chroma styles",
+			name:     "highlighted code block has chroma classes",
 			markdown: "```go\nfunc test() {}\n```",
-			want:     "style=",
+			want:     "<span class=\"kd\">func</span>",
 		},
 	}
 

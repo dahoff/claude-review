@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"github.com/yuin/goldmark"
-	highlighting "github.com/yuin/goldmark-highlighting/v2"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/parser"
@@ -190,9 +189,7 @@ func RenderMarkdownWithLineNumbers(source []byte) ([]byte, error) {
 		goldmark.WithExtensions(
 			extension.GFM,
 			&LineAttributeExtension{transformer: transformer},
-			highlighting.NewHighlighting(
-				highlighting.WithStyle("friendly"),
-			),
+			newHighlighting(),
 		),
 		goldmark.WithRendererOptions(
 			gmhtml.WithUnsafe(), // Allow raw HTML
@@ -216,9 +213,7 @@ func RenderMarkdown(source []byte) ([]byte, error) {
 	md := goldmark.New(
 		goldmark.WithExtensions(
 			extension.GFM,
-			highlighting.NewHighlighting(
-				highlighting.WithStyle("friendly"),
-			),
+			newHighlighting(),
 		),
 	)
 
